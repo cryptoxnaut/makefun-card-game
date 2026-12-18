@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moonferry Duel — a lantern-lit card duel</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 60 60'%3E%3Cpath d='M42 6 A26 26 0 1 0 42 54 A20 20 0 1 1 42 6 Z' fill='%23f0b84a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="lagoon" aria-hidden="true">
+    <div class="moon"></div>
+    <div class="stars"></div>
+    <div class="water w1"></div>
+    <div class="water w2"></div>
+    <div class="lantern l1"></div>
+    <div class="lantern l2"></div>
+    <div class="lantern l3"></div>
+    <div class="lantern l4"></div>
+  </div>
+
+  <header id="topbar">
+    <div class="brand"><span class="brand-moon">&#9790;</span> MOONFERRY DUEL</div>
+    <div id="round-pill">Round 1</div>
+    <div id="score-pill">Clashes 0 &ndash; 0</div>
+    <div class="top-actions">
+      <button id="btn-help" class="icon-btn" title="How to play (H)">? Help</button>
+      <button id="btn-mute" class="icon-btn" title="Mute (M)">&#128266; Sound</button>
+      <button id="btn-pause" class="icon-btn" title="Pause (Esc)">&#10073;&#10073; Pause</button>
+    </div>
+  </header>
+
+  <section id="opponent-zone">
+    <div class="fighter foe">
+      <div class="avatar" id="foe-avatar">&#128025;</div>
+      <div class="fighter-meta">
+        <div class="fighter-name" id="foe-name">Captain Sable</div>
+        <div class="fighter-title" id="foe-title">Ferryman of the Reef</div>
+        <div class="life-row"><span class="heart">&#10084;</span><div class="life-bar"><div id="foe-life-fill"></div></div><b id="foe-life">20</b></div>
+      </div>
+      <div class="pile" id="foe-deck"><div class="pile-card back"></div><span id="foe-deck-count">31</span><label>deck</label></div>
+    </div>
+    <div id="foe-hand" aria-label="Opponent hand"></div>
+    <div class="pile discard-pile"><div class="pile-card" id="discard-top"></div><span id="discard-count">0</span><label>discard</label></div>
+  </section>
+
+  <section id="arena">
+    <div id="favored"></div>
+    <div class="slot-wrap">
+      <div class="slot-label">YOU PLAY</div>
+      <div id="player-slot" class="slot"></div>
+      <div id="player-power" class="power-tag"></div>
+    </div>
+    <div id="versus">
+      <div id="vs-badge">VS</div>
+      <div id="clash-banner"></div>
+      <div id="stance-row">
+        <button class="stance" data-stance="strike"><b>STRIKE</b><small>plain power</small></button>
+        <button class="stance" data-stance="guard"><b>GUARD</b><small>&minus;2 power, halve loss</small></button>
+        <button class="stance" data-stance="surge"><b>SURGE</b><small>+2 power, +1 shell</small></button>
+      </div>
+      <button id="btn-play">PLAY CARD &#9654;</button>
+      <button id="btn-next" class="hidden">NEXT CLASH &#9654;</button>
+      <div id="hint-line">Pick a card, then PLAY. Keys 1&ndash;5, Enter plays, D discards.</div>
+    </div>
+    <div class="slot-wrap">
+      <div class="slot-label" id="foe-slot-label">FOE COMMITTED</div>
+      <div id="foe-slot" class="slot"></div>
+      <div id="foe-power" class="power-tag"></div>
+    </div>
+  </section>
+
+  <section id="player-zone">
+    <div class="fighter you">
+      <div class="avatar you-avatar">&#9875;</div>
+      <div class="fighter-meta">
+        <div class="fighter-name">You, the Lantern Keeper</div>
+        <div class="life-row"><span class="heart">&#10084;</span><div class="life-bar"><div id="you-life-fill"></div></div><b id="you-life">20</b></div>
+        <div id="shells" title="Shells pay card costs"></div>
+      </div>
+      <button id="btn-discard" title="Discard the selected card for +2 shells (D)">Discard<br>+2 &#128026;</button>
+    </div>
+    <div id="player-hand" aria-label="Your hand"></div>
+    <div class="pile" id="you-deck"><div class="pile-card back"></div><span id="you-deck-count">31</span><label>your deck</label></div>
+  </section>
+
+  <div id="floaters" aria-hidden="true"></div>
+
+  <div id="title-screen" class="overlay">
+    <div class="title-card">
+      <div class="title-moon">&#9790;</div>
+      <h1>MOONFERRY<br><span>DUEL</span></h1>
+      <p class="tagline">One card. One stance. One lantern-lit clash.<br>
+      Your foe commits face-down &mdash; its glowing rim betrays its suit. Counter it.</p>
+      <div id="title-fan"></div>
+      <div class="suit-cycle" id="title-cycle"></div>
+      <div class="ladder" id="ladder"></div>
+      <button id="btn-start">START THE DUEL &#9654;</button>
+      <p class="keys-line">Mouse or keys: 1&ndash;5 pick &middot; Enter play &middot; Z/X/C stance &middot; D discard &middot; H help &middot; M mute &middot; Esc pause</p>
+    </div>
+  </div>
+
+  <div id="help-screen" class="overlay hidden">
+    <div class="panel">
+      <h2>How to play</h2>
+      <div id="help-body"></div>
+      <button class="panel-close" data-close="help-screen">BACK TO THE TABLE</button>
+    </div>
+  </div>
+
+  <div id="pause-screen" class="overlay hidden">
+    <div class="panel small-panel">
+      <h2>Paused</h2>
+      <p>The ferry waits, lanterns low.</p>
+      <button class="panel-close" data-close="pause-screen">RESUME</button>
+      <button id="btn-quit-title" class="ghost-btn">QUIT TO TITLE</button>
+    </div>
+  </div>
+
+  <div id="end-screen" class="overlay hidden">
+    <div class="panel end-panel">
+      <div id="end-badge">&#127942;</div>
+      <h2 id="end-title">VICTORY</h2>
+      <p id="end-line"></p>
+      <div id="end-stats"></div>
+      <div class="end-actions">
+        <button id="btn-rematch">REMATCH</button>
+        <button id="btn-next-foe">NEXT FERRYMAN &#9654;</button>
+        <button id="btn-end-title" class="ghost-btn">TITLE</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
